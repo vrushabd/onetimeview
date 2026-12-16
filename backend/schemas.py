@@ -88,3 +88,18 @@ class ReportResponse(BaseModel):
     id: str
     status: str
     message: str
+
+
+class EasyPadUpdate(BaseModel):
+    """Schema for updating an Easy Share pad"""
+    content: str = Field(..., max_length=200000)
+
+
+class EasyPadResponse(BaseModel):
+    """Response for Easy Share pad"""
+    slug: str
+    content: str
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True

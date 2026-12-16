@@ -12,8 +12,8 @@ import logging
 from typing import Optional
 
 from backend.database import get_db, init_db
-from backend.models import Secret, Report
-from backend.schemas import SecretCreate, SecretResponse, SecretView, PasswordVerify, FileSecretCreate, ReportCreate, ReportResponse
+from backend.models import Secret, Report, EasyPad
+from backend.schemas import SecretCreate, SecretResponse, SecretView, PasswordVerify, FileSecretCreate, ReportCreate, ReportResponse, EasyPadUpdate, EasyPadResponse
 from backend.security import (
     hash_password, verify_password, sanitize_text, 
     get_mime_type, validate_file_type
@@ -178,6 +178,15 @@ async def serve_view(secret_id: str):
     view_path = FRONTEND_DIR / "view.html"
     if view_path.exists():
         return FileResponse(view_path)
+    return {"error": "Page not found"}
+
+@app.get("/share")
+@app.get("/share/{slug:path}")
+async def serve_share(slug: Optional[str] = None):
+    """Serve Easy Share (dontpad-style) page"""
+    share_path = FRONTEND_DIR / "share.html"
+    if share_path.exists():
+        return FileResponse(share_path)
     return {"error": "Page not found"}
 
 @app.get("/expired")
@@ -1000,6 +1009,46 @@ async def serve_file(
         filename=secret.file_name,
         media_type=secret.mime_type
     )
+
+
+# --- Easy Share (Dontpad-style shared notepad) ---
+import re as _re
+
+def _normalize_pad_slug(raw_slug: str) -> str:
+    slug = _re.sub(r"[^a-zA-Z0-9_-]+", "-", (raw_slug or "").strip().lower()).strip("-")
+    if not slug:
+        raise HTTPException(status_code=400, detail="Invalid room name. Use letters, numbers, '-' or '_'.")
+    return slug[:100]
+
+
+@app.get("/api/pad/{slug}", response_model=EasyPadResponse)
+@limiter.limit("60/minute")
+async def get_easy_pad(request: Request, slug: str, db: Session = Depends(get_db)):
+    """Fetch an Easy Share pad by slug (returns empty content if not created yet)."""
+    norm_slug = _normalize_pad_slug(slug)
+    pad = db.query(EasyPad).filter(EasyPad.slug == norm_slug).first()
+    if not pad:
+        return EasyPadResponse(slug=norm_slug, content="", updated_at=None)
+    return EasyPadResponse(slug=pad.slug, content=pad.content, updated_at=pad.updated_at)
+
+
+@app.put("/api/pad/{slug}", response_model=EasyPadResponse)
+@app.post("/api/pad/{slug}", response_model=EasyPadResponse)
+@limiter.limit("60/minute")
+async def update_easy_pad(request: Request, slug: str, body: EasyPadUpdate, db: Session = Depends(get_db)):
+    """Create or update an Easy Share pad by slug."""
+    norm_slug = _normalize_pad_slug(slug)
+    pad = db.query(EasyPad).filter(EasyPad.slug == norm_slug).first()
+    now = datetime.utcnow()
+    if not pad:
+        pad = EasyPad(slug=norm_slug, content=body.content, created_at=now, updated_at=now)
+        db.add(pad)
+    else:
+        pad.content = body.content
+        pad.updated_at = now
+    db.commit()
+    db.refresh(pad)
+    return EasyPadResponse(slug=pad.slug, content=pad.content, updated_at=pad.updated_at)
 
 
 if __name__ == "__main__":

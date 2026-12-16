@@ -29,6 +29,18 @@
             "destination": "/view.html"
         },
         {
+            "source": "/share",
+            "destination": "/share.html"
+        },
+        {
+            "source": "/share/:slug",
+            "destination": "/share.html"
+        },
+        {
+            "source": "/share/(.*)",
+            "destination": "/share.html"
+        },
+        {
             "source": "/faq",
             "destination": "/faq.html"
         },

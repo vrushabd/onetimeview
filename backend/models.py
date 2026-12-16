@@ -62,3 +62,13 @@ class Report(Base):
     status = Column(String(20), default="open")          # open, acknowledged, resolved
     created_at = Column(DateTime, default=datetime.utcnow)
 
+
+class EasyPad(Base):
+    """Model for dontpad-style instant shared text pads (/share/<slug>)"""
+    __tablename__ = "easy_pads"
+
+    slug = Column(String(120), primary_key=True)
+    content = Column(Text, nullable=False, default="")
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+

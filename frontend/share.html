@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Easy Share - Instant Shared Notepad | OneTimeView</title>
+    <meta name="description"
+        content="Instant, no-login shared notepad at any custom link. Type or paste text and open the same URL on any device to view and edit in real time.">
+    <link rel="canonical" href="https://www.onetimeview.in/share">
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/tailwind-config.js"></script>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/static/config.js"></script>
+    <style>
+        textarea,
+        input {
+            background-color: #09090b !important;
+            color: #fafafa !important;
+            border: 1px solid #27272a !important;
+            border-radius: 6px !important;
+            transition: border-color 0.15s ease;
+        }
+
+        textarea:focus,
+        input:focus {
+            outline: none;
+            border-color: #52525b !important;
+        }
+
+        ::placeholder {
+            color: #71717a;
+        }
+    </style>
+    <!-- Vercel Web Analytics -->
+    <script>
+        window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    </script>
+    <script defer src="/_vercel/insights/script.js"></script>
+    <!-- Vercel Speed Insights -->
+    <script>
+        window.si = window.si || function () { (window.si.q = window.si.q || []).push(arguments); };
+    </script>
+    <script defer src="/_vercel/speed-insights/script.js"></script>
+</head>
+
+<body class="bg-background min-h-screen text-text-primary flex flex-col">
+
+    <!-- Navigation -->
+    <nav class="border-b border-card-border sticky top-0 z-40 bg-background/95 backdrop-blur-sm">
+        <div class="container mx-auto px-6 py-4 flex items-center justify-between gap-4">
+            <a href="/" class="flex items-center gap-3 font-semibold text-white tracking-tight text-lg">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                </svg>
+                OneTimeView
+            </a>
+
+            <div class="flex items-center space-x-6 text-sm font-medium">
+                <a href="/create" class="text-text-secondary hover:text-white transition-colors">Create</a>
+                <a href="/share" class="text-white transition-colors">Easy Share</a>
+                <a href="/guides/" class="text-text-secondary hover:text-white transition-colors">Guides</a>
+                <a href="/privacy" class="text-text-secondary hover:text-white transition-colors">Privacy</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto px-6 py-8 flex-1 flex flex-col max-w-4xl">
+        <!-- Header + Room Bar -->
+        <div class="mb-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div>
+                    <h1 class="text-2xl font-semibold text-white tracking-tight">Easy Share</h1>
+                    <p class="text-sm text-text-secondary">No sign-up. Pick any room name, type or paste, and open the same link on another device.</p>
+                </div>
+                <div class="flex items-center gap-2 text-xs">
+                    <span id="syncStatus" class="px-2.5 py-1 rounded-full border border-card-border bg-surface text-text-secondary">
+                        Ready
+                    </span>
+                </div>
+            </div>
+
+            <form id="roomForm" class="flex flex-wrap items-center gap-2 bg-surface border border-card-border rounded-xl p-3">
+                <span class="text-xs font-mono text-text-muted pl-1 hidden sm:inline" id="domainPrefix">onetimeview.in/share/</span>
+                <input id="roomInput" type="text" placeholder="Enter room name (e.g. my-notes)"
+                    class="flex-1 min-w-[160px] px-3 py-2 text-sm font-mono" autocomplete="off">
+                <button type="submit"
+                    class="px-4 py-2 bg-white text-black text-sm font-medium rounded-md hover:bg-gray-100 transition-colors">
+                    Open Room
+                </button>
+                <button type="button" id="randomRoomBtn"
+                    class="px-3 py-2 border border-card-border text-text-secondary hover:text-white text-sm font-medium rounded-md transition-colors">
+                    Random
+                </button>
+            </form>
+        </div>
+
+        <!-- Notepad Area -->
+        <div class="flex-1 flex flex-col bg-surface border border-card-border rounded-xl p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-3 border-b border-card-border">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="text-xs text-text-muted">Room:</span>
+                    <code id="activeRoomLabel" class="text-xs font-mono text-white truncate"></code>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="copyLinkBtn"
+                        class="px-3 py-1.5 text-xs font-medium border border-card-border rounded-md text-text-secondary hover:text-white transition-colors">
+                        Copy Link
+                    </button>
+                    <button type="button" id="copyTextBtn"
+                        class="px-3 py-1.5 text-xs font-medium border border-card-border rounded-md text-text-secondary hover:text-white transition-colors">
+                        Copy Text
+                    </button>
+                    <button type="button" id="saveNowBtn"
+                        class="px-3 py-1.5 text-xs font-medium bg-white text-black rounded-md hover:bg-gray-100 transition-colors">
+                        Save
+                    </button>
+                    <button type="button" id="clearBtn"
+                        class="px-3 py-1.5 text-xs font-medium border border-red-500/40 text-red-400 hover:text-red-300 rounded-md transition-colors">
+                        Clear
+                    </button>
+                </div>
+            </div>
+
+            <textarea id="padTextarea"
+                class="w-full flex-1 min-h-[380px] p-4 font-mono text-sm leading-relaxed resize-y"
+                placeholder="Start typing or paste anything here... Changes auto-save to this room URL."></textarea>
+
+            <p class="text-xs text-text-muted mt-3">
+                Public shared notepad: anyone with this room URL can view and edit it. Need a private self-destructing link?
+                <a href="/create" class="text-white underline hover:text-gray-200">Create a Secret</a>.
+            </p>
+        </div>
+    </main>
+
+    <div id="toast"
+        class="hidden fixed bottom-6 right-6 z-50 bg-surface border border-card-border text-white px-4 py-3 rounded-lg text-sm shadow-lg">
+    </div>
+
+    <script>
+        const padTextarea = document.getElementById('padTextarea');
+        const roomInput = document.getElementById('roomInput');
+        const activeRoomLabel = document.getElementById('activeRoomLabel');
+        const syncStatus = document.getElementById('syncStatus');
+        const domainPrefix = document.getElementById('domainPrefix');
+
+        if (domainPrefix && window.location.host) {
+            domainPrefix.textContent = `${window.location.host}/share/`;
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.remove('hidden');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+        }
+
+        function normalizeSlug(raw) {
+            return (raw || '').trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 100);
+        }
+
+        function generateRandomSlug() {
+            const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+            let out = '';
+            for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+            return out;
+        }
+
+        function getSlugFromUrl() {
+            const path = window.location.pathname.replace(/\/+$/, '');
+            if (path.startsWith('/share/')) {
+                const rest = decodeURIComponent(path.slice('/share/'.length));
+                const norm = normalizeSlug(rest);
+                if (norm) return norm;
+            }
+            return null;
+        }
+
+        let currentSlug = getSlugFromUrl();
+        if (!currentSlug) {
+            currentSlug = generateRandomSlug();
+            window.history.replaceState({}, '', `/share/${currentSlug}`);
+        }
+
+        roomInput.value = currentSlug;
+        activeRoomLabel.textContent = `/share/${currentSlug}`;
+
+        let lastSavedContent = '';
+        let saveTimer = null;
+        let isSaving = false;
+        let isDirty = false;
+
+        function setStatus(text, tone = 'neutral') {
+            syncStatus.textContent = text;
+            syncStatus.className = 'px-2.5 py-1 rounded-full border text-xs ';
+            if (tone === 'saving') {
+                syncStatus.className += 'border-amber-500/40 bg-amber-500/10 text-amber-300';
+            } else if (tone === 'saved') {
+                syncStatus.className += 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300';
+            } else if (tone === 'error') {
+                syncStatus.className += 'border-red-500/40 bg-red-500/10 text-red-300';
+            } else {
+                syncStatus.className += 'border-card-border bg-surface text-text-secondary';
+            }
+        }
+
+        async function loadPad(slug, { initial = false } = {}) {
+            if (isSaving || isDirty) return;
+            try {
+                const res = await fetch(`${API_BASE_URL}/api/pad/${encodeURIComponent(slug)}`);
+                if (!res.ok) return;
+                const data = await res.json();
+                if (!isDirty && !isSaving && padTextarea.value !== data.content) {
+                    const start = padTextarea.selectionStart;
+                    const end = padTextarea.selectionEnd;
+                    padTextarea.value = data.content || '';
+                    lastSavedContent = padTextarea.value;
+                    if (!initial && document.activeElement === padTextarea) {
+                        padTextarea.setSelectionRange(start, end);
+                    }
+                }
+                if (initial) {
+                    lastSavedContent = padTextarea.value;
+                    setStatus(padTextarea.value ? 'Synced' : 'Empty room', 'saved');
+                }
+            } catch (e) {
+                if (initial) setStatus('Offline', 'error');
+            }
+        }
+
+        async function savePad(slug, content) {
+            if (isSaving) return;
+            isSaving = true;
+            setStatus('Saving...', 'saving');
+            try {
+                const res = await fetch(`${API_BASE_URL}/api/pad/${encodeURIComponent(slug)}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ content })
+                });
+                if (!res.ok) throw new Error('Save failed');
+                const data = await res.json();
+                lastSavedContent = data.content;
+                isDirty = padTextarea.value !== lastSavedContent;
+                setStatus('Saved', 'saved');
+            } catch (e) {
+                setStatus('Save failed', 'error');
+            } finally {
+                isSaving = false;
+            }
+        }
+
+        function switchRoom(rawSlug) {
+            const norm = normalizeSlug(rawSlug);
+            if (!norm) {
+                showToast('Enter a valid room name (letters, numbers, - or _)');
+                return;
+            }
+            clearTimeout(saveTimer);
+            isDirty = false;
+            currentSlug = norm;
+            roomInput.value = norm;
+            activeRoomLabel.textContent = `/share/${norm}`;
+            window.history.pushState({}, '', `/share/${norm}`);
+            padTextarea.value = '';
+            lastSavedContent = '';
+            setStatus('Loading...', 'neutral');
+            loadPad(norm, { initial: true });
+        }
+
+        padTextarea.addEventListener('input', () => {
+            isDirty = padTextarea.value !== lastSavedContent;
+            setStatus('Unsaved...', 'saving');
+            clearTimeout(saveTimer);
+            saveTimer = setTimeout(() => savePad(currentSlug, padTextarea.value), 500);
+        });
+
+        document.getElementById('roomForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            switchRoom(roomInput.value);
+        });
+
+        document.getElementById('randomRoomBtn').addEventListener('click', () => {
+            switchRoom(generateRandomSlug());
+        });
+
+        document.getElementById('saveNowBtn').addEventListener('click', () => {
+            clearTimeout(saveTimer);
+            savePad(currentSlug, padTextarea.value);
+        });
+
+        document.getElementById('clearBtn').addEventListener('click', () => {
+            if (!padTextarea.value) return;
+            padTextarea.value = '';
+            isDirty = true;
+            clearTimeout(saveTimer);
+            savePad(currentSlug, '');
+        });
+
+        document.getElementById('copyLinkBtn').addEventListener('click', async () => {
+            const url = `${window.location.origin}/share/${currentSlug}`;
+            try {
+                await navigator.clipboard.writeText(url);
+                showToast('Room link copied!');
+            } catch (e) {
+                showToast(url);
+            }
+        });
+
+        document.getElementById('copyTextBtn').addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(padTextarea.value);
+                showToast('Text copied!');
+            } catch (e) {
+                showToast('Failed to copy text');
+            }
+        });
+
+        window.addEventListener('popstate', () => {
+            const slug = getSlugFromUrl();
+            if (slug && slug !== currentSlug) {
+                switchRoom(slug);
+            }
+        });
+
+        loadPad(currentSlug, { initial: true });
+        setInterval(() => loadPad(currentSlug), 3000);
+    </script>
+    <script src="/static/report-widget.js"></script>
+</body>
+
+</html>
