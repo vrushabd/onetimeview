@@ -107,6 +107,8 @@ app.add_middleware(
         "http://127.0.0.1:8000",
         "https://onetimeview.app",
         "https://www.onetimeview.app",
+        "https://onetimeview.in",
+        "https://www.onetimeview.in",
         "https://onetimeview.onrender.com"
     ],
     allow_credentials=True,

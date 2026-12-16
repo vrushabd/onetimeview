@@ -3,7 +3,7 @@
   
   <!-- Homepage - Highest Priority -->
   <url>
-    <loc>https://onetimeview.app/</loc>
+    <loc>https://www.onetimeview.in/</loc>
     <lastmod>2025-01-01</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
@@ -11,7 +11,7 @@
   
   <!-- Create Secret Page - High Priority -->
   <url>
-    <loc>https://onetimeview.app/create</loc>
+    <loc>https://www.onetimeview.in/create</loc>
     <lastmod>2025-01-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
@@ -21,7 +21,7 @@
   
   <!-- Privacy Policy -->
   <url>
-    <loc>https://onetimeview.app/privacy</loc>
+    <loc>https://www.onetimeview.in/privacy</loc>
     <lastmod>2025-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
@@ -29,7 +29,7 @@
   
   <!-- Terms of Service -->
   <url>
-    <loc>https://onetimeview.app/terms</loc>
+    <loc>https://www.onetimeview.in/terms</loc>
     <lastmod>2025-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
@@ -37,7 +37,7 @@
   
   <!-- FAQ - High Text Content for AdSense -->
   <url>
-    <loc>https://onetimeview.app/faq</loc>
+    <loc>https://www.onetimeview.in/faq</loc>
     <lastmod>2026-01-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -45,7 +45,7 @@
 
   <!-- Guides Landing Page - High Priority -->
   <url>
-    <loc>https://onetimeview.app/guides/</loc>
+    <loc>https://www.onetimeview.in/guides/</loc>
     <lastmod>2026-01-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -53,42 +53,42 @@
   
   <!-- Platform-Specific Guides -->
   <url>
-    <loc>https://onetimeview.app/guides/whatsapp</loc>
+    <loc>https://www.onetimeview.in/guides/whatsapp</loc>
     <lastmod>2026-01-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   
   <url>
-    <loc>https://onetimeview.app/guides/instagram</loc>
+    <loc>https://www.onetimeview.in/guides/instagram</loc>
     <lastmod>2026-01-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   
   <url>
-    <loc>https://onetimeview.app/guides/telegram</loc>
+    <loc>https://www.onetimeview.in/guides/telegram</loc>
     <lastmod>2026-01-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   
   <url>
-    <loc>https://onetimeview.app/guides/messenger</loc>
+    <loc>https://www.onetimeview.in/guides/messenger</loc>
     <lastmod>2026-01-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   
   <url>
-    <loc>https://onetimeview.app/guides/snapchat</loc>
+    <loc>https://www.onetimeview.in/guides/snapchat</loc>
     <lastmod>2026-01-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   
   <url>
-    <loc>https://onetimeview.app/guides/discord</loc>
+    <loc>https://www.onetimeview.in/guides/discord</loc>
     <lastmod>2026-01-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -96,21 +96,21 @@
   
   <!-- Feature Guides -->
   <url>
-    <loc>https://onetimeview.app/guides/alternatives</loc>
+    <loc>https://www.onetimeview.in/guides/alternatives</loc>
     <lastmod>2026-01-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   
   <url>
-    <loc>https://onetimeview.app/guides/how-to-screenshot</loc>
+    <loc>https://www.onetimeview.in/guides/how-to-screenshot</loc>
     <lastmod>2026-01-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   
   <url>
-    <loc>https://onetimeview.app/guides/save-download</loc>
+    <loc>https://www.onetimeview.in/guides/save-download</loc>
     <lastmod>2026-01-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
