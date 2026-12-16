@@ -98,8 +98,20 @@
             </form>
         </div>
 
+        <!-- Prompt when no room selected yet -->
+        <div id="chooseRoomCard" class="hidden bg-surface border border-card-border rounded-xl p-8 text-center">
+            <h2 class="text-lg font-medium text-white mb-2">Choose a room code to start</h2>
+            <p class="text-sm text-text-secondary mb-5 max-w-md mx-auto">
+                Enter your own custom room code above and click <strong>Open Room</strong>, or click <strong>Random</strong> to generate one.
+            </p>
+            <button type="button" id="chooseRandomBtn"
+                class="px-4 py-2 border border-card-border text-white hover:bg-background text-sm font-medium rounded-md transition-colors">
+                Generate Random Room
+            </button>
+        </div>
+
         <!-- Notepad Area -->
-        <div class="flex-1 flex flex-col bg-surface border border-card-border rounded-xl p-4 sm:p-5">
+        <div id="padContainer" class="flex-1 flex flex-col bg-surface border border-card-border rounded-xl p-4 sm:p-5">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-3 border-b border-card-border">
                 <div class="flex items-center gap-2 min-w-0">
                     <span class="text-xs text-text-muted">Room:</span>
@@ -180,15 +192,9 @@
             return null;
         }
 
+        const padContainer = document.getElementById('padContainer');
+        const chooseRoomCard = document.getElementById('chooseRoomCard');
         let currentSlug = getSlugFromUrl();
-        if (!currentSlug) {
-            currentSlug = generateRandomSlug();
-            window.history.replaceState({}, '', `/share/${currentSlug}`);
-        }
-
-        roomInput.value = currentSlug;
-        activeRoomLabel.textContent = `/share/${currentSlug}`;
-
         let lastSavedContent = '';
         let saveTimer = null;
         let isSaving = false;
@@ -208,8 +214,24 @@
             }
         }
 
+        function updateRoomVisibility() {
+            if (currentSlug) {
+                chooseRoomCard.classList.add('hidden');
+                padContainer.classList.remove('hidden');
+                roomInput.value = currentSlug;
+                activeRoomLabel.textContent = `/share/${currentSlug}`;
+            } else {
+                padContainer.classList.add('hidden');
+                chooseRoomCard.classList.remove('hidden');
+                roomInput.value = '';
+                activeRoomLabel.textContent = '';
+                setStatus('Choose a room', 'neutral');
+                roomInput.focus();
+            }
+        }
+
         async function loadPad(slug, { initial = false } = {}) {
-            if (isSaving || isDirty) return;
+            if (!slug || isSaving || isDirty) return;
             try {
                 const res = await fetch(`${API_BASE_URL}/api/pad/${encodeURIComponent(slug)}`);
                 if (!res.ok) return;
@@ -233,7 +255,7 @@
         }
 
         async function savePad(slug, content) {
-            if (isSaving) return;
+            if (!slug || isSaving) return;
             isSaving = true;
             setStatus('Saving...', 'saving');
             try {
@@ -263,8 +285,7 @@
             clearTimeout(saveTimer);
             isDirty = false;
             currentSlug = norm;
-            roomInput.value = norm;
-            activeRoomLabel.textContent = `/share/${norm}`;
+            updateRoomVisibility();
             window.history.pushState({}, '', `/share/${norm}`);
             padTextarea.value = '';
             lastSavedContent = '';
@@ -273,6 +294,7 @@
         }
 
         padTextarea.addEventListener('input', () => {
+            if (!currentSlug) return;
             isDirty = padTextarea.value !== lastSavedContent;
             setStatus('Unsaved...', 'saving');
             clearTimeout(saveTimer);
@@ -288,13 +310,18 @@
             switchRoom(generateRandomSlug());
         });
 
+        document.getElementById('chooseRandomBtn').addEventListener('click', () => {
+            switchRoom(generateRandomSlug());
+        });
+
         document.getElementById('saveNowBtn').addEventListener('click', () => {
+            if (!currentSlug) return;
             clearTimeout(saveTimer);
             savePad(currentSlug, padTextarea.value);
         });
 
         document.getElementById('clearBtn').addEventListener('click', () => {
-            if (!padTextarea.value) return;
+            if (!currentSlug || !padTextarea.value) return;
             padTextarea.value = '';
             isDirty = true;
             clearTimeout(saveTimer);
@@ -302,6 +329,7 @@
         });
 
         document.getElementById('copyLinkBtn').addEventListener('click', async () => {
+            if (!currentSlug) return;
             const url = `${window.location.origin}/share/${currentSlug}`;
             try {
                 await navigator.clipboard.writeText(url);
@@ -324,11 +352,19 @@
             const slug = getSlugFromUrl();
             if (slug && slug !== currentSlug) {
                 switchRoom(slug);
+            } else if (!slug) {
+                currentSlug = null;
+                updateRoomVisibility();
             }
         });
 
-        loadPad(currentSlug, { initial: true });
-        setInterval(() => loadPad(currentSlug), 3000);
+        updateRoomVisibility();
+        if (currentSlug) {
+            loadPad(currentSlug, { initial: true });
+        }
+        setInterval(() => {
+            if (currentSlug) loadPad(currentSlug);
+        }, 3000);
     </script>
     <script src="/static/report-widget.js"></script>
 </body>
