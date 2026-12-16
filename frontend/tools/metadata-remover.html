@@ -72,8 +72,8 @@
             <div id="resultPanel" class="hidden space-y-6">
                 <div class="grid sm:grid-cols-2 gap-6 items-start">
                     <div class="bg-background border border-card-border rounded-lg p-3">
-                        <p class="text-xs text-text-muted mb-2">Cleaned Image Preview</p>
-                        <img id="previewImg" class="w-full max-h-72 object-contain rounded" alt="Cleaned preview">
+                        <p id="previewLabel" class="text-xs text-text-muted mb-2">Original Image Preview</p>
+                        <img id="previewImg" class="w-full max-h-72 object-contain rounded" alt="Image preview">
                         <div class="mt-3 flex items-center justify-between text-xs text-text-secondary">
                             <span id="sizeBefore"></span>
                             <span id="sizeAfter" class="text-emerald-400"></span>
@@ -82,16 +82,20 @@
 
                     <div class="bg-background border border-card-border rounded-lg p-4">
                         <div class="flex items-center justify-between mb-3">
-                            <h2 class="text-sm font-medium text-white">Metadata Found &amp; Stripped</h2>
-                            <span id="badgeStatus" class="text-xs px-2 py-0.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 text-emerald-300">Cleaned</span>
+                            <h2 id="metaHeading" class="text-sm font-medium text-white">EXIF Metadata Details</h2>
+                            <span id="badgeStatus" class="text-xs px-2 py-0.5 rounded-full border border-amber-500/40 bg-amber-500/10 text-amber-300">Ready to Clean</span>
                         </div>
                         <div id="metaList" class="space-y-2 text-xs font-mono text-text-secondary max-h-60 overflow-y-auto"></div>
                     </div>
                 </div>
 
                 <div class="flex flex-wrap gap-3 pt-2 border-t border-card-border">
-                    <button id="downloadBtn" type="button"
+                    <button id="cleanBtn" type="button"
                         class="px-5 py-2.5 bg-white text-black text-sm font-medium rounded-md hover:bg-gray-100 transition-colors">
+                        Clean Metadata
+                    </button>
+                    <button id="downloadBtn" type="button"
+                        class="hidden px-5 py-2.5 bg-emerald-500 text-black text-sm font-medium rounded-md hover:bg-emerald-400 transition-colors">
                         Download Clean Image
                     </button>
                     <a href="/create"
@@ -115,8 +119,15 @@
         const metaList = document.getElementById('metaList');
         const sizeBefore = document.getElementById('sizeBefore');
         const sizeAfter = document.getElementById('sizeAfter');
+        const previewLabel = document.getElementById('previewLabel');
+        const metaHeading = document.getElementById('metaHeading');
+        const badgeStatus = document.getElementById('badgeStatus');
+        const cleanBtn = document.getElementById('cleanBtn');
         const downloadBtn = document.getElementById('downloadBtn');
 
+        let currentFile = null;
+        let currentImg = null;
+        let detectedMeta = {};
         let cleanedBlob = null;
         let cleanedFilename = 'cleaned-image.jpg';
 
@@ -202,49 +213,88 @@
             return `${(bytes / 1024 / 1024).toFixed(2)} MB`;
         }
 
+        function renderMetadataList(cleaned = false) {
+            metaList.innerHTML = '';
+            const entries = Object.entries(detectedMeta);
+            if (entries.length === 0) {
+                metaList.innerHTML = cleaned
+                    ? '<p class="text-emerald-300">Image re-encoded — guaranteed zero hidden EXIF/XMP metadata.</p>'
+                    : '<p class="text-text-muted">No readable EXIF tags found. Click Clean Metadata to re-encode and strip any hidden XMP/ICC/chunk data.</p>';
+                return;
+            }
+            entries.forEach(([k, v]) => {
+                const row = document.createElement('div');
+                row.className = 'flex justify-between gap-3 border-b border-card-border pb-1';
+                const valClass = cleaned ? 'text-red-300 line-through truncate max-w-[200px]' : 'text-amber-300 truncate max-w-[200px]';
+                row.innerHTML = `<span class="text-zinc-400">${k}</span><span class="${valClass}">${v}</span>`;
+                metaList.appendChild(row);
+            });
+        }
+
         async function processFile(file) {
             if (!file || !file.type.startsWith('image/')) return;
+            currentFile = file;
+            cleanedBlob = null;
+
             const buffer = await file.arrayBuffer();
             const detected = parseJpegExif(buffer);
 
             const img = new Image();
             const url = URL.createObjectURL(file);
             img.onload = () => {
-                const canvas = document.createElement('canvas');
-                canvas.width = img.naturalWidth;
-                canvas.height = img.naturalHeight;
-                const ctx = canvas.getContext('2d');
-                ctx.drawImage(img, 0, 0);
+                currentImg = img;
+                detectedMeta = {
+                    'File Name': file.name,
+                    'Dimensions': `${img.naturalWidth} × ${img.naturalHeight}`,
+                    ...detected,
+                };
 
-                const outMime = file.type === 'image/png' ? 'image/png' : (file.type === 'image/webp' ? 'image/webp' : 'image/jpeg');
-                const ext = outMime === 'image/png' ? 'png' : (outMime === 'image/webp' ? 'webp' : 'jpg');
-                const baseName = file.name.replace(/\.[^.]+$/, '');
-                cleanedFilename = `${baseName}-clean.${ext}`;
+                previewLabel.textContent = 'Original Image Preview';
+                previewImg.src = url;
+                sizeBefore.textContent = `Original: ${formatBytes(file.size)}`;
+                sizeAfter.textContent = '';
 
-                canvas.toBlob((blob) => {
-                    cleanedBlob = blob;
-                    previewImg.src = URL.createObjectURL(blob);
-                    sizeBefore.textContent = `Original: ${formatBytes(file.size)}`;
-                    sizeAfter.textContent = `Cleaned: ${formatBytes(blob.size)}`;
+                metaHeading.textContent = 'EXIF Metadata Details';
+                const hasExif = Object.keys(detected).length > 0;
+                badgeStatus.textContent = hasExif ? `${Object.keys(detected).length} EXIF Tags Found` : 'Inspecting';
+                badgeStatus.className = 'text-xs px-2 py-0.5 rounded-full border border-amber-500/40 bg-amber-500/10 text-amber-300';
 
-                    metaList.innerHTML = '';
-                    const entries = Object.entries(detected);
-                    if (entries.length === 0) {
-                        metaList.innerHTML = '<p class="text-text-muted">No EXIF tags found (image re-encoded to guarantee zero hidden metadata).</p>';
-                    } else {
-                        entries.forEach(([k, v]) => {
-                            const row = document.createElement('div');
-                            row.className = 'flex justify-between gap-3 border-b border-card-border pb-1';
-                            row.innerHTML = `<span class="text-zinc-400">${k}</span><span class="text-red-300 line-through truncate max-w-[200px]">${v}</span>`;
-                            metaList.appendChild(row);
-                        });
-                    }
-                    resultPanel.classList.remove('hidden');
-                    URL.revokeObjectURL(url);
-                }, outMime, 0.92);
+                renderMetadataList(false);
+                cleanBtn.classList.remove('hidden');
+                downloadBtn.classList.add('hidden');
+                resultPanel.classList.remove('hidden');
             };
             img.src = url;
         }
+
+        cleanBtn.addEventListener('click', () => {
+            if (!currentImg || !currentFile) return;
+            const canvas = document.createElement('canvas');
+            canvas.width = currentImg.naturalWidth;
+            canvas.height = currentImg.naturalHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(currentImg, 0, 0);
+
+            const outMime = currentFile.type === 'image/png' ? 'image/png' : (currentFile.type === 'image/webp' ? 'image/webp' : 'image/jpeg');
+            const ext = outMime === 'image/png' ? 'png' : (outMime === 'image/webp' ? 'webp' : 'jpg');
+            const baseName = currentFile.name.replace(/\.[^.]+$/, '');
+            cleanedFilename = `${baseName}-clean.${ext}`;
+
+            canvas.toBlob((blob) => {
+                cleanedBlob = blob;
+                previewLabel.textContent = 'Cleaned Image Preview';
+                previewImg.src = URL.createObjectURL(blob);
+                sizeAfter.textContent = `Cleaned: ${formatBytes(blob.size)}`;
+
+                metaHeading.textContent = 'Metadata Stripped';
+                badgeStatus.textContent = 'Cleaned';
+                badgeStatus.className = 'text-xs px-2 py-0.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 text-emerald-300';
+
+                renderMetadataList(true);
+                cleanBtn.classList.add('hidden');
+                downloadBtn.classList.remove('hidden');
+            }, outMime, 0.92);
+        });
 
         fileInput.addEventListener('change', (e) => processFile(e.target.files[0]));
         dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('border-white'); });
