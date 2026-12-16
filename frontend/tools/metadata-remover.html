@@ -98,10 +98,10 @@
                         class="hidden px-5 py-2.5 bg-emerald-500 text-black text-sm font-medium rounded-md hover:bg-emerald-400 transition-colors">
                         Download Clean Image
                     </button>
-                    <a href="/create"
-                        class="px-5 py-2.5 border border-card-border text-white text-sm font-medium rounded-md hover:bg-background transition-colors">
-                        Share via OneTimeView &rarr;
-                    </a>
+                    <button id="shareOtvBtn" type="button"
+                        class="hidden px-5 py-2.5 border border-white/30 bg-white/10 text-white text-sm font-medium rounded-md hover:bg-white/20 transition-colors">
+                        Share via OneTimeView Link &rarr;
+                    </button>
                     <a href="/guides/remove-exif-metadata"
                         class="px-4 py-2.5 text-sm text-text-secondary hover:text-white transition-colors ml-auto">
                         How EXIF works &rarr;
@@ -124,6 +124,7 @@
         const badgeStatus = document.getElementById('badgeStatus');
         const cleanBtn = document.getElementById('cleanBtn');
         const downloadBtn = document.getElementById('downloadBtn');
+        const shareOtvBtn = document.getElementById('shareOtvBtn');
 
         let currentFile = null;
         let currentImg = null;
@@ -262,6 +263,7 @@
                 renderMetadataList(false);
                 cleanBtn.classList.remove('hidden');
                 downloadBtn.classList.add('hidden');
+                shareOtvBtn.classList.add('hidden');
                 resultPanel.classList.remove('hidden');
             };
             img.src = url;
@@ -293,6 +295,7 @@
                 renderMetadataList(true);
                 cleanBtn.classList.add('hidden');
                 downloadBtn.classList.remove('hidden');
+                shareOtvBtn.classList.remove('hidden');
             }, outMime, 0.92);
         });
 
@@ -312,7 +315,12 @@
             a.download = cleanedFilename;
             a.click();
         });
+
+        shareOtvBtn.addEventListener('click', () => {
+            if (cleanedBlob) window.shareBlobViaOneTimeView(cleanedBlob, cleanedFilename);
+        });
     </script>
+    <script src="/static/tool-share.js"></script>
     <script src="/static/report-widget.js"></script>
 </body>
 

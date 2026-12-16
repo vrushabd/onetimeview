@@ -122,6 +122,10 @@
                             class="w-full py-2.5 bg-white text-black text-sm font-medium rounded-md hover:bg-gray-100 transition-colors">
                             Download Compressed Image
                         </button>
+                        <button id="shareOtvBtn" type="button"
+                            class="w-full py-2.5 border border-white/30 bg-white/10 text-white text-sm font-medium rounded-md hover:bg-white/20 transition-colors">
+                            Share via OneTimeView Link &rarr;
+                        </button>
                     </div>
                 </div>
 
@@ -229,7 +233,12 @@
             a.download = outFilename;
             a.click();
         });
+
+        document.getElementById('shareOtvBtn').addEventListener('click', () => {
+            if (outBlob) window.shareBlobViaOneTimeView(outBlob, outFilename);
+        });
     </script>
+    <script src="/static/tool-share.js"></script>
     <script src="/static/report-widget.js"></script>
 </body>
 

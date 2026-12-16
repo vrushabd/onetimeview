@@ -755,10 +755,22 @@
             });
         }
         window.loadSecretHistory = loadSecretHistory;
-        document.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', async () => {
             loadSecretHistory();
             loadStorageServerStatus();
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('from') === 'tool' && typeof window.consumeToolHandoffFile === 'function') {
+                try {
+                    const file = await window.consumeToolHandoffFile();
+                    if (file) {
+                        selectType('image');
+                        handleFile(file);
+                        showToast('Image loaded from tool — ready to generate link!');
+                    }
+                } catch (e) {}
+            }
         });
     </script>
+    <script src="/static/tool-share.js"></script>
 </body>
 </html>

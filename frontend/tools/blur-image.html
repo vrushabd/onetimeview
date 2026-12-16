@@ -85,6 +85,7 @@
                         <button id="undoBtn" type="button" class="px-3 py-1.5 text-xs border border-card-border rounded text-text-secondary hover:text-white">Undo</button>
                         <button id="resetBtn" type="button" class="px-3 py-1.5 text-xs border border-red-500/40 rounded text-red-400 hover:text-red-300">Reset</button>
                         <button id="downloadBtn" type="button" class="px-4 py-1.5 text-xs font-medium bg-white text-black rounded hover:bg-gray-100">Download PNG</button>
+                        <button id="shareOtvBtn" type="button" class="px-4 py-1.5 text-xs font-medium border border-white/30 bg-white/10 text-white rounded hover:bg-white/20">Share via OneTimeView &rarr;</button>
                     </div>
                 </div>
 
@@ -255,6 +256,13 @@
             }, 'image/png');
         });
 
+        document.getElementById('shareOtvBtn').addEventListener('click', () => {
+            if (!baseImg) return;
+            canvas.toBlob((blob) => {
+                window.shareBlobViaOneTimeView(blob, currentFilename);
+            }, 'image/png');
+        });
+
         fileInput.addEventListener('change', (e) => loadImageFile(e.target.files[0]));
         dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('border-white'); });
         dropZone.addEventListener('dragleave', () => dropZone.classList.remove('border-white'));
@@ -264,6 +272,7 @@
             if (e.dataTransfer.files[0]) loadImageFile(e.dataTransfer.files[0]);
         });
     </script>
+    <script src="/static/tool-share.js"></script>
     <script src="/static/report-widget.js"></script>
 </body>
 
