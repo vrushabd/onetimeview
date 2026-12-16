@@ -244,11 +244,7 @@
             const url = URL.createObjectURL(file);
             img.onload = () => {
                 currentImg = img;
-                detectedMeta = {
-                    'File Name': file.name,
-                    'Dimensions': `${img.naturalWidth} × ${img.naturalHeight}`,
-                    ...detected,
-                };
+                detectedMeta = { ...detected };
 
                 previewLabel.textContent = 'Original Image Preview';
                 previewImg.src = url;
@@ -256,9 +252,11 @@
                 sizeAfter.textContent = '';
 
                 metaHeading.textContent = 'EXIF Metadata Details';
-                const hasExif = Object.keys(detected).length > 0;
-                badgeStatus.textContent = hasExif ? `${Object.keys(detected).length} EXIF Tags Found` : 'Inspecting';
-                badgeStatus.className = 'text-xs px-2 py-0.5 rounded-full border border-amber-500/40 bg-amber-500/10 text-amber-300';
+                const tagCount = Object.keys(detected).length;
+                badgeStatus.textContent = tagCount > 0 ? `${tagCount} EXIF Tags Found` : 'No EXIF Found';
+                badgeStatus.className = tagCount > 0
+                    ? 'text-xs px-2 py-0.5 rounded-full border border-amber-500/40 bg-amber-500/10 text-amber-300'
+                    : 'text-xs px-2 py-0.5 rounded-full border border-card-border bg-surface text-text-secondary';
 
                 renderMetadataList(false);
                 cleanBtn.classList.remove('hidden');
