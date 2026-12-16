@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google-adsense-account" content="ca-pub-8327032298153859">
+    <title>Free Screenshot Blur &amp; Redact Tool Online | OneTimeView</title>
+    <meta name="description"
+        content="Blur, pixelate, or black out sensitive information in screenshots online. Hide passwords, phone numbers, faces, and IDs directly in your browser.">
+    <meta name="keywords"
+        content="blur screenshot online, redact image online, pixelate image online, hide sensitive info in screenshot, blur face online free">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://www.onetimeview.in/tools/blur-image">
+    <meta property="og:title" content="Free Screenshot Blur &amp; Redact Tool Online | OneTimeView">
+    <meta property="og:description" content="Drag over sensitive areas in screenshots to blur, pixelate, or redact them locally in your browser.">
+    <meta property="og:url" content="https://www.onetimeview.in/tools/blur-image">
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/tailwind-config.js"></script>
+    <link rel="stylesheet" href="/styles.css">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "OneTimeView Screenshot Blur & Redact Tool",
+      "url": "https://www.onetimeview.in/tools/blur-image",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "All",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "description": "Free browser-based tool to blur, pixelate, or redact sensitive areas in screenshots."
+    }
+    </script>
+</head>
+
+<body class="bg-background min-h-screen text-text-primary flex flex-col">
+    <nav class="border-b border-card-border sticky top-0 z-40 bg-background/95 backdrop-blur-sm">
+        <div class="container mx-auto px-6 py-4 flex items-center justify-between gap-4">
+            <a href="/" class="flex items-center gap-3 font-semibold text-white tracking-tight text-lg">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                </svg>
+                OneTimeView
+            </a>
+            <div class="flex items-center space-x-6 text-sm font-medium">
+                <a href="/create" class="text-text-secondary hover:text-white transition-colors">Create</a>
+                <a href="/share" class="text-text-secondary hover:text-white transition-colors">Easy Share</a>
+                <a href="/tools/" class="text-white transition-colors">Tools</a>
+                <a href="/guides/" class="text-text-secondary hover:text-white transition-colors">Guides</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto px-6 py-10 max-w-5xl flex-1">
+        <div class="mb-8">
+            <div class="text-xs text-text-muted mb-2"><a href="/tools/" class="hover:text-white">Tools</a> &rsaquo; Screenshot Blur &amp; Redact</div>
+            <h1 class="text-3xl font-semibold text-white tracking-tight mb-2">Screenshot Blur &amp; Redact Tool</h1>
+            <p class="text-sm text-text-secondary">
+                Drag rectangles over passwords, phone numbers, faces, or IDs to blur, pixelate, or black them out — 100% locally in your browser.
+            </p>
+        </div>
+
+        <div class="bg-surface border border-card-border rounded-xl p-6 space-y-5">
+            <div id="dropZone" onclick="document.getElementById('fileInput').click()"
+                class="border border-dashed border-card-border hover:border-zinc-500 bg-background rounded-xl p-6 text-center cursor-pointer transition-colors">
+                <input type="file" id="fileInput" accept="image/*" class="hidden">
+                <p class="font-medium text-white mb-1">Click to upload or drag &amp; drop a screenshot</p>
+                <p class="text-xs text-text-muted">PNG, JPG, WebP &bull; Processed locally, never uploaded</p>
+            </div>
+
+            <div id="editorPanel" class="hidden space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-background border border-card-border rounded-lg p-3">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <label class="text-xs text-text-secondary">Mode:</label>
+                        <select id="modeSelect" class="bg-surface border border-card-border rounded px-2.5 py-1.5 text-xs text-white">
+                            <option value="pixelate" selected>Pixelate</option>
+                            <option value="blur">Blur</option>
+                            <option value="blackout">Solid Blackout</option>
+                        </select>
+                        <label class="text-xs text-text-secondary ml-2">Strength:</label>
+                        <input id="strengthRange" type="range" min="6" max="32" value="16" class="w-28 accent-white">
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="undoBtn" type="button" class="px-3 py-1.5 text-xs border border-card-border rounded text-text-secondary hover:text-white">Undo</button>
+                        <button id="resetBtn" type="button" class="px-3 py-1.5 text-xs border border-red-500/40 rounded text-red-400 hover:text-red-300">Reset</button>
+                        <button id="downloadBtn" type="button" class="px-4 py-1.5 text-xs font-medium bg-white text-black rounded hover:bg-gray-100">Download PNG</button>
+                    </div>
+                </div>
+
+                <div class="bg-background border border-card-border rounded-lg p-3 overflow-auto text-center">
+                    <canvas id="canvas" class="max-w-full h-auto mx-auto cursor-crosshair touch-none rounded"></canvas>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-text-muted">
+                    <span>Tip: Click and drag on the image to redact multiple areas.</span>
+                    <div class="flex gap-4">
+                        <a href="/guides/blur-sensitive-info-screenshots" class="hover:text-white">Redaction Guide &rarr;</a>
+                        <a href="/create" class="text-white underline">Share via OneTimeView &rarr;</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const editorPanel = document.getElementById('editorPanel');
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const modeSelect = document.getElementById('modeSelect');
+        const strengthRange = document.getElementById('strengthRange');
+
+        let baseImg = null;
+        let regions = [];
+        let drawing = false;
+        let startX = 0, startY = 0;
+        let currentFilename = 'redacted-screenshot.png';
+
+        function render(previewRect = null) {
+            if (!baseImg) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(baseImg, 0, 0);
+
+            const applyRect = (r) => {
+                const x = Math.min(r.x1, r.x2);
+                const y = Math.min(r.y1, r.y2);
+                const w = Math.abs(r.x2 - r.x1);
+                const h = Math.abs(r.y2 - r.y1);
+                if (w < 2 || h < 2) return;
+
+                if (r.mode === 'blackout') {
+                    ctx.fillStyle = '#000000';
+                    ctx.fillRect(x, y, w, h);
+                } else if (r.mode === 'blur') {
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.rect(x, y, w, h);
+                    ctx.clip();
+                    ctx.filter = `blur(${r.strength}px)`;
+                    ctx.drawImage(baseImg, 0, 0);
+                    ctx.restore();
+                } else {
+                    const size = Math.max(4, r.strength);
+                    const smallW = Math.max(1, Math.floor(w / size));
+                    const smallH = Math.max(1, Math.floor(h / size));
+                    const off = document.createElement('canvas');
+                    off.width = smallW;
+                    off.height = smallH;
+                    const octx = off.getContext('2d');
+                    octx.drawImage(baseImg, x, y, w, h, 0, 0, smallW, smallH);
+                    ctx.save();
+                    ctx.imageSmoothingEnabled = false;
+                    ctx.drawImage(off, 0, 0, smallW, smallH, x, y, w, h);
+                    ctx.restore();
+                }
+            };
+
+            regions.forEach(applyRect);
+
+            if (previewRect) {
+                applyRect(previewRect);
+                ctx.save();
+                ctx.strokeStyle = '#ffffff';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 2;
+                ctx.strokeRect(
+                    Math.min(previewRect.x1, previewRect.x2),
+                    Math.min(previewRect.y1, previewRect.y2),
+                    Math.abs(previewRect.x2 - previewRect.x1),
+                    Math.abs(previewRect.y2 - previewRect.y1)
+                );
+                ctx.restore();
+            }
+        }
+
+        function getCanvasCoords(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            return {
+                x: (clientX - rect.left) * scaleX,
+                y: (clientY - rect.top) * scaleY,
+            };
+        }
+
+        function loadImageFile(file) {
+            if (!file || !file.type.startsWith('image/')) return;
+            currentFilename = file.name.replace(/\.[^.]+$/, '') + '-redacted.png';
+            const img = new Image();
+            const url = URL.createObjectURL(file);
+            img.onload = () => {
+                baseImg = img;
+                regions = [];
+                canvas.width = img.naturalWidth;
+                canvas.height = img.naturalHeight;
+                editorPanel.classList.remove('hidden');
+                render();
+                URL.revokeObjectURL(url);
+            };
+            img.src = url;
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            if (!baseImg) return;
+            canvas.setPointerCapture(e.pointerId);
+            const pt = getCanvasCoords(e.clientX, e.clientY);
+            startX = pt.x;
+            startY = pt.y;
+            drawing = true;
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+            if (!drawing) return;
+            const pt = getCanvasCoords(e.clientX, e.clientY);
+            render({
+                x1: startX, y1: startY, x2: pt.x, y2: pt.y,
+                mode: modeSelect.value,
+                strength: parseInt(strengthRange.value, 10)
+            });
+        });
+
+        canvas.addEventListener('pointerup', (e) => {
+            if (!drawing) return;
+            drawing = false;
+            const pt = getCanvasCoords(e.clientX, e.clientY);
+            if (Math.abs(pt.x - startX) > 4 && Math.abs(pt.y - startY) > 4) {
+                regions.push({
+                    x1: startX, y1: startY, x2: pt.x, y2: pt.y,
+                    mode: modeSelect.value,
+                    strength: parseInt(strengthRange.value, 10)
+                });
+            }
+            render();
+        });
+
+        document.getElementById('undoBtn').addEventListener('click', () => {
+            regions.pop();
+            render();
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            regions = [];
+            render();
+        });
+
+        document.getElementById('downloadBtn').addEventListener('click', () => {
+            if (!baseImg) return;
+            canvas.toBlob((blob) => {
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = currentFilename;
+                a.click();
+            }, 'image/png');
+        });
+
+        fileInput.addEventListener('change', (e) => loadImageFile(e.target.files[0]));
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('border-white'); });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('border-white'));
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('border-white');
+            if (e.dataTransfer.files[0]) loadImageFile(e.dataTransfer.files[0]);
+        });
+    </script>
+    <script src="/static/report-widget.js"></script>
+</body>
+
+</html>

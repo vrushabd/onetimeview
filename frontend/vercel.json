@@ -87,6 +87,38 @@
         {
             "source": "/guides/save-download",
             "destination": "/guides/save-download.html"
+        },
+        {
+            "source": "/guides/remove-exif-metadata",
+            "destination": "/guides/remove-exif-metadata.html"
+        },
+        {
+            "source": "/guides/blur-sensitive-info-screenshots",
+            "destination": "/guides/blur-sensitive-info-screenshots.html"
+        },
+        {
+            "source": "/guides/compress-images-online",
+            "destination": "/guides/compress-images-online.html"
+        },
+        {
+            "source": "/tools",
+            "destination": "/tools/index.html"
+        },
+        {
+            "source": "/tools/",
+            "destination": "/tools/index.html"
+        },
+        {
+            "source": "/tools/metadata-remover",
+            "destination": "/tools/metadata-remover.html"
+        },
+        {
+            "source": "/tools/blur-image",
+            "destination": "/tools/blur-image.html"
+        },
+        {
+            "source": "/tools/compress-image",
+            "destination": "/tools/compress-image.html"
         }
     ]
 }

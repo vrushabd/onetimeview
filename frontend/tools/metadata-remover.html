@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google-adsense-account" content="ca-pub-8327032298153859">
+    <title>Free EXIF &amp; Metadata Remover Online - Strip GPS &amp; Camera Info | OneTimeView</title>
+    <meta name="description"
+        content="Remove EXIF, GPS location, camera model, and timestamps from photos online for free. 100% private client-side processing — your image never leaves your browser.">
+    <meta name="keywords"
+        content="exif remover, remove metadata from photo, strip gps from image, exif data remover online, clean photo metadata, privacy image cleaner">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://www.onetimeview.in/tools/metadata-remover">
+    <meta property="og:title" content="Free EXIF &amp; Metadata Remover Online | OneTimeView">
+    <meta property="og:description" content="Strip hidden GPS location, camera model, and timestamps from photos directly in your browser.">
+    <meta property="og:url" content="https://www.onetimeview.in/tools/metadata-remover">
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/tailwind-config.js"></script>
+    <link rel="stylesheet" href="/styles.css">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "OneTimeView EXIF Metadata Remover",
+      "url": "https://www.onetimeview.in/tools/metadata-remover",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "All",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "description": "Free browser-based tool to inspect and remove EXIF, GPS, and camera metadata from images."
+    }
+    </script>
+</head>
+
+<body class="bg-background min-h-screen text-text-primary flex flex-col">
+    <nav class="border-b border-card-border sticky top-0 z-40 bg-background/95 backdrop-blur-sm">
+        <div class="container mx-auto px-6 py-4 flex items-center justify-between gap-4">
+            <a href="/" class="flex items-center gap-3 font-semibold text-white tracking-tight text-lg">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                </svg>
+                OneTimeView
+            </a>
+            <div class="flex items-center space-x-6 text-sm font-medium">
+                <a href="/create" class="text-text-secondary hover:text-white transition-colors">Create</a>
+                <a href="/share" class="text-text-secondary hover:text-white transition-colors">Easy Share</a>
+                <a href="/tools/" class="text-white transition-colors">Tools</a>
+                <a href="/guides/" class="text-text-secondary hover:text-white transition-colors">Guides</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto px-6 py-10 max-w-4xl flex-1">
+        <div class="mb-8">
+            <div class="text-xs text-text-muted mb-2"><a href="/tools/" class="hover:text-white">Tools</a> &rsaquo; EXIF Metadata Remover</div>
+            <h1 class="text-3xl font-semibold text-white tracking-tight mb-2">Image Metadata / EXIF Remover</h1>
+            <p class="text-sm text-text-secondary">
+                Inspect and strip hidden GPS coordinates, phone/camera model, software, and timestamps from your photos — 100% locally in your browser.
+            </p>
+        </div>
+
+        <div class="bg-surface border border-card-border rounded-xl p-6 space-y-6">
+            <div id="dropZone" onclick="document.getElementById('fileInput').click()"
+                class="border border-dashed border-card-border hover:border-zinc-500 bg-background rounded-xl p-8 text-center cursor-pointer transition-colors">
+                <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" class="hidden">
+                <p class="font-medium text-white mb-1">Click to upload or drag &amp; drop a photo</p>
+                <p class="text-xs text-text-muted">Supports JPG, PNG, WebP &bull; Processed locally, never uploaded</p>
+            </div>
+
+            <div id="resultPanel" class="hidden space-y-6">
+                <div class="grid sm:grid-cols-2 gap-6 items-start">
+                    <div class="bg-background border border-card-border rounded-lg p-3">
+                        <p class="text-xs text-text-muted mb-2">Cleaned Image Preview</p>
+                        <img id="previewImg" class="w-full max-h-72 object-contain rounded" alt="Cleaned preview">
+                        <div class="mt-3 flex items-center justify-between text-xs text-text-secondary">
+                            <span id="sizeBefore"></span>
+                            <span id="sizeAfter" class="text-emerald-400"></span>
+                        </div>
+                    </div>
+
+                    <div class="bg-background border border-card-border rounded-lg p-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <h2 class="text-sm font-medium text-white">Metadata Found &amp; Stripped</h2>
+                            <span id="badgeStatus" class="text-xs px-2 py-0.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 text-emerald-300">Cleaned</span>
+                        </div>
+                        <div id="metaList" class="space-y-2 text-xs font-mono text-text-secondary max-h-60 overflow-y-auto"></div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap gap-3 pt-2 border-t border-card-border">
+                    <button id="downloadBtn" type="button"
+                        class="px-5 py-2.5 bg-white text-black text-sm font-medium rounded-md hover:bg-gray-100 transition-colors">
+                        Download Clean Image
+                    </button>
+                    <a href="/create"
+                        class="px-5 py-2.5 border border-card-border text-white text-sm font-medium rounded-md hover:bg-background transition-colors">
+                        Share via OneTimeView &rarr;
+                    </a>
+                    <a href="/guides/remove-exif-metadata"
+                        class="px-4 py-2.5 text-sm text-text-secondary hover:text-white transition-colors ml-auto">
+                        How EXIF works &rarr;
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const resultPanel = document.getElementById('resultPanel');
+        const previewImg = document.getElementById('previewImg');
+        const metaList = document.getElementById('metaList');
+        const sizeBefore = document.getElementById('sizeBefore');
+        const sizeAfter = document.getElementById('sizeAfter');
+        const downloadBtn = document.getElementById('downloadBtn');
+
+        let cleanedBlob = null;
+        let cleanedFilename = 'cleaned-image.jpg';
+
+        const EXIF_TAGS = {
+            0x010F: 'Camera Make',
+            0x0110: 'Camera Model',
+            0x0112: 'Orientation',
+            0x0131: 'Software',
+            0x0132: 'Date / Time',
+            0x013B: 'Artist',
+            0x8298: 'Copyright',
+            0x9003: 'Date Taken',
+            0x9004: 'Date Digitized',
+            0xA430: 'Camera Owner',
+            0xA431: 'Serial Number',
+            0xA434: 'Lens Model',
+        };
+
+        function readAscii(view, offset, length) {
+            let out = '';
+            for (let i = 0; i < length && offset + i < view.byteLength; i++) {
+                const c = view.getUint8(offset + i);
+                if (c === 0) break;
+                if (c >= 32 && c <= 126) out += String.fromCharCode(c);
+            }
+            return out.trim();
+        }
+
+        function parseJpegExif(buffer) {
+            const found = {};
+            try {
+                const view = new DataView(buffer);
+                if (view.byteLength < 12 || view.getUint16(0, false) !== 0xFFD8) return found;
+                let offset = 2;
+                while (offset + 4 < view.byteLength) {
+                    const marker = view.getUint16(offset, false);
+                    offset += 2;
+                    if (marker === 0xFFE1) {
+                        const length = view.getUint16(offset, false);
+                        if (readAscii(view, offset + 2, 4) === 'Exif') {
+                            const tiffStart = offset + 8;
+                            const le = view.getUint16(tiffStart, false) === 0x4949;
+                            const firstIfdOffset = view.getUint32(tiffStart + 4, le);
+                            const parseIfd = (ifdStart) => {
+                                if (ifdStart + 2 > view.byteLength) return {};
+                                const count = view.getUint16(ifdStart, le);
+                                const subOffsets = {};
+                                for (let i = 0; i < count; i++) {
+                                    const entry = ifdStart + 2 + i * 12;
+                                    if (entry + 12 > view.byteLength) break;
+                                    const tag = view.getUint16(entry, le);
+                                    const type = view.getUint16(entry + 2, le);
+                                    const numValues = view.getUint32(entry + 4, le);
+                                    const valOffset = entry + 8;
+                                    if (tag === 0x8769) subOffsets.exif = tiffStart + view.getUint32(valOffset, le);
+                                    else if (tag === 0x8825) subOffsets.gps = tiffStart + view.getUint32(valOffset, le);
+                                    else if (EXIF_TAGS[tag] && type === 2) {
+                                        const strOffset = numValues > 4 ? tiffStart + view.getUint32(valOffset, le) : valOffset;
+                                        const val = readAscii(view, strOffset, numValues);
+                                        if (val) found[EXIF_TAGS[tag]] = val;
+                                    }
+                                }
+                                return subOffsets;
+                            };
+                            const subs = parseIfd(tiffStart + firstIfdOffset);
+                            if (subs.exif) parseIfd(subs.exif);
+                            if (subs.gps) found['GPS Location'] = 'Present (coordinates stripped)';
+                        }
+                        break;
+                    } else if ((marker & 0xFF00) !== 0xFF00) {
+                        break;
+                    } else {
+                        offset += view.getUint16(offset, false);
+                    }
+                }
+            } catch (e) {}
+            return found;
+        }
+
+        function formatBytes(bytes) {
+            if (bytes < 1024) return `${bytes} B`;
+            if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+            return `${(bytes / 1024 / 1024).toFixed(2)} MB`;
+        }
+
+        async function processFile(file) {
+            if (!file || !file.type.startsWith('image/')) return;
+            const buffer = await file.arrayBuffer();
+            const detected = parseJpegExif(buffer);
+
+            const img = new Image();
+            const url = URL.createObjectURL(file);
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                canvas.width = img.naturalWidth;
+                canvas.height = img.naturalHeight;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0);
+
+                const outMime = file.type === 'image/png' ? 'image/png' : (file.type === 'image/webp' ? 'image/webp' : 'image/jpeg');
+                const ext = outMime === 'image/png' ? 'png' : (outMime === 'image/webp' ? 'webp' : 'jpg');
+                const baseName = file.name.replace(/\.[^.]+$/, '');
+                cleanedFilename = `${baseName}-clean.${ext}`;
+
+                canvas.toBlob((blob) => {
+                    cleanedBlob = blob;
+                    previewImg.src = URL.createObjectURL(blob);
+                    sizeBefore.textContent = `Original: ${formatBytes(file.size)}`;
+                    sizeAfter.textContent = `Cleaned: ${formatBytes(blob.size)}`;
+
+                    metaList.innerHTML = '';
+                    const entries = Object.entries(detected);
+                    if (entries.length === 0) {
+                        metaList.innerHTML = '<p class="text-text-muted">No EXIF tags found (image re-encoded to guarantee zero hidden metadata).</p>';
+                    } else {
+                        entries.forEach(([k, v]) => {
+                            const row = document.createElement('div');
+                            row.className = 'flex justify-between gap-3 border-b border-card-border pb-1';
+                            row.innerHTML = `<span class="text-zinc-400">${k}</span><span class="text-red-300 line-through truncate max-w-[200px]">${v}</span>`;
+                            metaList.appendChild(row);
+                        });
+                    }
+                    resultPanel.classList.remove('hidden');
+                    URL.revokeObjectURL(url);
+                }, outMime, 0.92);
+            };
+            img.src = url;
+        }
+
+        fileInput.addEventListener('change', (e) => processFile(e.target.files[0]));
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('border-white'); });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('border-white'));
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('border-white');
+            if (e.dataTransfer.files[0]) processFile(e.dataTransfer.files[0]);
+        });
+
+        downloadBtn.addEventListener('click', () => {
+            if (!cleanedBlob) return;
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(cleanedBlob);
+            a.download = cleanedFilename;
+            a.click();
+        });
+    </script>
+    <script src="/static/report-widget.js"></script>
+</body>
+
+</html>

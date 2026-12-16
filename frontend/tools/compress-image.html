@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google-adsense-account" content="ca-pub-8327032298153859">
+    <title>Free Image Compressor &amp; Converter Online (JPG, PNG, WebP) | OneTimeView</title>
+    <meta name="description"
+        content="Compress and convert JPG, PNG, and WebP images online for free. Reduce file size with a live quality slider and instant size comparison — 100% private in your browser.">
+    <meta name="keywords"
+        content="compress image online, image compressor, jpg to webp converter, png compressor online, reduce image size without losing quality">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://www.onetimeview.in/tools/compress-image">
+    <meta property="og:title" content="Free Image Compressor &amp; Converter Online | OneTimeView">
+    <meta property="og:description" content="Shrink JPG, PNG, and WebP file sizes locally in your browser with instant quality &amp; size comparison.">
+    <meta property="og:url" content="https://www.onetimeview.in/tools/compress-image">
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/tailwind-config.js"></script>
+    <link rel="stylesheet" href="/styles.css">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "OneTimeView Image Compressor & Converter",
+      "url": "https://www.onetimeview.in/tools/compress-image",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "All",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "description": "Free browser-based tool to compress and convert JPG, PNG, and WebP images."
+    }
+    </script>
+</head>
+
+<body class="bg-background min-h-screen text-text-primary flex flex-col">
+    <nav class="border-b border-card-border sticky top-0 z-40 bg-background/95 backdrop-blur-sm">
+        <div class="container mx-auto px-6 py-4 flex items-center justify-between gap-4">
+            <a href="/" class="flex items-center gap-3 font-semibold text-white tracking-tight text-lg">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                </svg>
+                OneTimeView
+            </a>
+            <div class="flex items-center space-x-6 text-sm font-medium">
+                <a href="/create" class="text-text-secondary hover:text-white transition-colors">Create</a>
+                <a href="/share" class="text-text-secondary hover:text-white transition-colors">Easy Share</a>
+                <a href="/tools/" class="text-white transition-colors">Tools</a>
+                <a href="/guides/" class="text-text-secondary hover:text-white transition-colors">Guides</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto px-6 py-10 max-w-4xl flex-1">
+        <div class="mb-8">
+            <div class="text-xs text-text-muted mb-2"><a href="/tools/" class="hover:text-white">Tools</a> &rsaquo; Image Compressor</div>
+            <h1 class="text-3xl font-semibold text-white tracking-tight mb-2">Image Compressor &amp; Format Converter</h1>
+            <p class="text-sm text-text-secondary">
+                Shrink JPG, PNG, and WebP file sizes with a quality slider and instant before/after comparison — 100% locally in your browser.
+            </p>
+        </div>
+
+        <div class="bg-surface border border-card-border rounded-xl p-6 space-y-6">
+            <div id="dropZone" onclick="document.getElementById('fileInput').click()"
+                class="border border-dashed border-card-border hover:border-zinc-500 bg-background rounded-xl p-8 text-center cursor-pointer transition-colors">
+                <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" class="hidden">
+                <p class="font-medium text-white mb-1">Click to upload or drag &amp; drop an image</p>
+                <p class="text-xs text-text-muted">JPG, PNG, WebP &bull; Processed locally, never uploaded</p>
+            </div>
+
+            <div id="controlsPanel" class="hidden space-y-6">
+                <div class="grid sm:grid-cols-3 gap-4 bg-background border border-card-border rounded-lg p-4">
+                    <div>
+                        <label class="block text-xs text-text-secondary mb-1.5">Output Format</label>
+                        <select id="formatSelect" class="w-full bg-surface border border-card-border rounded px-3 py-2 text-sm text-white">
+                            <option value="image/webp" selected>WebP (Smallest)</option>
+                            <option value="image/jpeg">JPEG</option>
+                            <option value="image/png">PNG (Lossless)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-text-secondary mb-1.5">Quality: <span id="qualityVal" class="text-white font-mono">80%</span></label>
+                        <input id="qualityRange" type="range" min="10" max="100" value="80" class="w-full accent-white mt-2">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-text-secondary mb-1.5">Max Width</label>
+                        <select id="maxWidthSelect" class="w-full bg-surface border border-card-border rounded px-3 py-2 text-sm text-white">
+                            <option value="0" selected>Original Size</option>
+                            <option value="1920">1920px (Full HD)</option>
+                            <option value="1280">1280px (HD)</option>
+                            <option value="800">800px (Web)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-6 items-start">
+                    <div class="bg-background border border-card-border rounded-lg p-3">
+                        <p class="text-xs text-text-muted mb-2">Compressed Preview</p>
+                        <img id="previewImg" class="w-full max-h-72 object-contain rounded" alt="Compressed preview">
+                    </div>
+
+                    <div class="bg-background border border-card-border rounded-lg p-5 space-y-4">
+                        <h2 class="text-sm font-medium text-white">Size Comparison</h2>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex justify-between">
+                                <span class="text-text-secondary">Original size</span>
+                                <span id="origSize" class="font-mono text-white"></span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-text-secondary">Compressed size</span>
+                                <span id="newSize" class="font-mono text-emerald-400"></span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-text-secondary">Dimensions</span>
+                                <span id="dimText" class="font-mono text-text-secondary"></span>
+                            </div>
+                        </div>
+                        <div id="savedBadge" class="text-xs px-3 py-2 rounded-md border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 text-center"></div>
+
+                        <button id="downloadBtn" type="button"
+                            class="w-full py-2.5 bg-white text-black text-sm font-medium rounded-md hover:bg-gray-100 transition-colors">
+                            Download Compressed Image
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-card-border text-xs text-text-muted">
+                    <a href="/guides/compress-images-online" class="hover:text-white">Compression Guide &rarr;</a>
+                    <a href="/create" class="text-white underline">Share via OneTimeView &rarr;</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const controlsPanel = document.getElementById('controlsPanel');
+        const formatSelect = document.getElementById('formatSelect');
+        const qualityRange = document.getElementById('qualityRange');
+        const qualityVal = document.getElementById('qualityVal');
+        const maxWidthSelect = document.getElementById('maxWidthSelect');
+        const previewImg = document.getElementById('previewImg');
+        const origSize = document.getElementById('origSize');
+        const newSize = document.getElementById('newSize');
+        const dimText = document.getElementById('dimText');
+        const savedBadge = document.getElementById('savedBadge');
+        const downloadBtn = document.getElementById('downloadBtn');
+
+        let sourceFile = null;
+        let sourceImg = null;
+        let outBlob = null;
+        let outFilename = 'compressed.webp';
+
+        function formatBytes(bytes) {
+            if (bytes < 1024) return `${bytes} B`;
+            if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+            return `${(bytes / 1024 / 1024).toFixed(2)} MB`;
+        }
+
+        function compressNow() {
+            if (!sourceImg || !sourceFile) return;
+            const quality = parseInt(qualityRange.value, 10) / 100;
+            qualityVal.textContent = `${qualityRange.value}%`;
+
+            const maxW = parseInt(maxWidthSelect.value, 10);
+            let targetW = sourceImg.naturalWidth;
+            let targetH = sourceImg.naturalHeight;
+            if (maxW > 0 && targetW > maxW) {
+                targetH = Math.round((targetH * maxW) / targetW);
+                targetW = maxW;
+            }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = targetW;
+            canvas.height = targetH;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(sourceImg, 0, 0, targetW, targetH);
+
+            const mime = formatSelect.value;
+            const ext = mime === 'image/webp' ? 'webp' : (mime === 'image/png' ? 'png' : 'jpg');
+            const base = sourceFile.name.replace(/\.[^.]+$/, '');
+            outFilename = `${base}-compressed.${ext}`;
+
+            canvas.toBlob((blob) => {
+                outBlob = blob;
+                previewImg.src = URL.createObjectURL(blob);
+                origSize.textContent = formatBytes(sourceFile.size);
+                newSize.textContent = formatBytes(blob.size);
+                dimText.textContent = `${targetW} × ${targetH}`;
+                const diffPct = Math.round(((sourceFile.size - blob.size) / sourceFile.size) * 100);
+                savedBadge.textContent = diffPct >= 0
+                    ? `Saved ${diffPct}% (${formatBytes(sourceFile.size - blob.size)} smaller)`
+                    : `Output is ${Math.abs(diffPct)}% larger — try WebP or lower quality`;
+            }, mime, quality);
+        }
+
+        function loadFile(file) {
+            if (!file || !file.type.startsWith('image/')) return;
+            sourceFile = file;
+            const img = new Image();
+            const url = URL.createObjectURL(file);
+            img.onload = () => {
+                sourceImg = img;
+                controlsPanel.classList.remove('hidden');
+                compressNow();
+                URL.revokeObjectURL(url);
+            };
+            img.src = url;
+        }
+
+        fileInput.addEventListener('change', (e) => loadFile(e.target.files[0]));
+        formatSelect.addEventListener('change', compressNow);
+        qualityRange.addEventListener('input', compressNow);
+        maxWidthSelect.addEventListener('change', compressNow);
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('border-white'); });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('border-white'));
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('border-white');
+            if (e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]);
+        });
+
+        downloadBtn.addEventListener('click', () => {
+            if (!outBlob) return;
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(outBlob);
+            a.download = outFilename;
+            a.click();
+        });
+    </script>
+    <script src="/static/report-widget.js"></script>
+</body>
+
+</html>
