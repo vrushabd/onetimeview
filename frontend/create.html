@@ -208,6 +208,19 @@
                                 <p class="text-xs text-text-secondary" id="progressText">Uploading...</p>
                             </div>
                         </div>
+
+                        <!-- Storage Server Selector -->
+                        <div class="mt-4">
+                            <label for="storageServerField" class="block text-sm font-medium mb-2 text-white">Storage Server</label>
+                            <select id="storageServerField" class="text-sm">
+                                <option value="b2_1" selected>Server 1</option>
+                                <option value="b2_2">Server 2</option>
+                            </select>
+                            <p class="text-xs text-text-muted mt-1.5">
+                                Whenever one server is full or reaches its daily limit, you can select the other server.
+                            </p>
+                            <div id="storageServerBanner" class="hidden mt-2 text-xs px-3 py-2 rounded-md border border-amber-500/40 bg-amber-500/10 text-amber-300"></div>
+                        </div>
                     </div>
 
                     <div class="space-y-5 border-t border-card-border pt-6">
@@ -353,8 +366,71 @@
             document.getElementById('fileSize').textContent = `${sizeMb.toFixed(2)} MB`;
         }
 
+        let storageServersState = [];
+
+        async function loadStorageServerStatus() {
+            const select = document.getElementById('storageServerField');
+            const banner = document.getElementById('storageServerBanner');
+            if (!select) return;
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/api/storage/status`);
+                if (!res.ok) return;
+                const data = await res.json();
+                storageServersState = data.servers || [];
+
+                const s1 = storageServersState.find(s => s.id === 'b2_1');
+                const s2 = storageServersState.find(s => s.id === 'b2_2');
+
+                const opt1 = select.querySelector('option[value="b2_1"]');
+                const opt2 = select.querySelector('option[value="b2_2"]');
+
+                if (opt1 && s1) {
+                    opt1.textContent = s1.is_full ? 'Server 1 (Full)' : 'Server 1';
+                    opt1.disabled = false;
+                }
+                if (opt2 && s2) {
+                    if (!s2.configured) {
+                        opt2.textContent = 'Server 2 (Not configured)';
+                        opt2.disabled = true;
+                    } else if (s2.is_full) {
+                        opt2.textContent = 'Server 2 (Full)';
+                        opt2.disabled = false;
+                    } else {
+                        opt2.textContent = 'Server 2';
+                        opt2.disabled = false;
+                    }
+                }
+
+                if (s1 && s1.is_full && s2 && s2.available) {
+                    select.value = 'b2_2';
+                    if (banner) {
+                        banner.textContent = 'Server 1 is full. Automatically switched to Server 2.';
+                        banner.classList.remove('hidden');
+                    }
+                } else if (s2 && s2.is_full && s1 && s1.available && select.value === 'b2_2') {
+                    select.value = 'b2_1';
+                    if (banner) {
+                        banner.textContent = 'Server 2 is full. Automatically switched to Server 1.';
+                        banner.classList.remove('hidden');
+                    }
+                } else if ((s1 && s1.is_full) || (s2 && s2.is_full)) {
+                    const fullNames = [s1?.is_full ? 'Server 1' : null, s2?.is_full ? 'Server 2' : null].filter(Boolean).join(' and ');
+                    if (banner) {
+                        banner.textContent = `${fullNames} is full. Please select another available server.`;
+                        banner.classList.remove('hidden');
+                    }
+                } else if (banner) {
+                    banner.classList.add('hidden');
+                    banner.textContent = '';
+                }
+            } catch (e) {
+                // Keep default options if status check fails
+            }
+        }
+
         // Upload file through the backend (which uploads to Backblaze B2)
-        function uploadFileViaBackend(file, contentType, password, expiryMinutes, maxViews, isPremium, webhookUrl, onProgress) {
+        function uploadFileViaBackend(file, contentType, password, expiryMinutes, maxViews, isPremium, webhookUrl, storageServer, onProgress) {
             return new Promise((resolve, reject) => {
                 const formData = new FormData();
                 formData.append('content_type', contentType);
@@ -364,6 +440,7 @@
                 formData.append('max_views', maxViews);
                 formData.append('is_premium', isPremium);
                 if (webhookUrl) formData.append('webhook_url', webhookUrl);
+                if (storageServer) formData.append('storage_server', storageServer);
                 const xhr = new XMLHttpRequest();
                 xhr.open('POST', API_BASE_URL + '/api/secrets', true);
                 if (xhr.upload && onProgress) xhr.upload.onprogress = onProgress;
@@ -376,6 +453,16 @@
                                 const parsed = JSON.parse(xhr.responseText);
                                 detail = parsed.detail || parsed.error || xhr.responseText;
                             } catch (e) { }
+                            if (xhr.status === 507) {
+                                const banner = document.getElementById('storageServerBanner');
+                                if (banner) {
+                                    banner.textContent = detail;
+                                    banner.classList.remove('hidden');
+                                }
+                                loadStorageServerStatus();
+                                reject(new Error(detail));
+                                return;
+                            }
                             reject(new Error(`Upload failed: ${xhr.status} (${API_BASE_URL}) ${detail}`));
                         }
                     }
@@ -443,9 +530,10 @@
                 progressBar.style.width = '0%';
                 progressText.textContent = 'Starting upload...';
 
+                const storageServer = document.getElementById('storageServerField')?.value || 'b2_1';
                 const result = await uploadFileViaBackend(
                     selectedFile, selectedType, password,
-                    expiryMinutes, maxViews, isPremium, webhookUrl,
+                    expiryMinutes, maxViews, isPremium, webhookUrl, storageServer,
                     (e) => {
                         if (e.lengthComputable && e.total > 0) {
                             const percent = Math.min(Math.round((e.loaded / e.total) * 100), 99);
@@ -664,7 +752,10 @@
             });
         }
         window.loadSecretHistory = loadSecretHistory;
-        document.addEventListener('DOMContentLoaded', loadSecretHistory);
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSecretHistory();
+            loadStorageServerStatus();
+        });
     </script>
 </body>
 </html>

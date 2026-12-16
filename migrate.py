@@ -24,6 +24,7 @@ def run():
             "cloud_url": "VARCHAR(500)",
             "cloud_public_id": "VARCHAR(255)",
             "cloud_resource_type": "VARCHAR(20)",
+            "storage_server": "VARCHAR(20) DEFAULT 'b2_1'",
         }
 
         with engine.connect() as conn:

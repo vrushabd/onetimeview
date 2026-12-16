@@ -29,6 +29,7 @@ class FileSecretCreate(BaseModel):
     cloud_url: str
     cloud_public_id: str
     cloud_resource_type: Optional[str] = None  # kept for DB compat, not required
+    storage_server: Optional[str] = "b2_1"
     password: Optional[str] = None
     expiry_hours: Optional[int] = None
     expiry_minutes: Optional[int] = None

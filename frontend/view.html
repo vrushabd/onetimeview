@@ -457,7 +457,19 @@
             const videoEl = document.getElementById('videoBody');
             if (imageEl) {
                 imageEl.addEventListener('load', () => { mediaLoading = false; hideLoading(); });
-                imageEl.addEventListener('error', () => { mediaLoading = false; hideLoading(); });
+                imageEl.addEventListener('error', () => {
+                    mediaLoading = false;
+                    hideLoading();
+                    imageEl.classList.add('hidden');
+                    const container = document.getElementById('imageContent');
+                    if (container && !document.getElementById('imageLoadError')) {
+                        const errDiv = document.createElement('div');
+                        errDiv.id = 'imageLoadError';
+                        errDiv.className = 'p-6 text-center text-sm text-amber-300 border border-amber-500/30 bg-amber-500/10 rounded-lg';
+                        errDiv.textContent = 'Unable to load image. The storage server may have reached its daily quota or the secret has expired.';
+                        container.appendChild(errDiv);
+                    }
+                });
             }
             if (videoEl) {
                 videoEl.addEventListener('loadeddata', () => { mediaLoading = false; hideLoading(); });

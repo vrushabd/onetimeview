@@ -19,7 +19,14 @@ from backend.security import (
     get_mime_type, validate_file_type
 )
 from backend.cleanup import cleanup_expired_secrets, delete_secret_immediately
-from backend.storage import upload_file as b2_upload, delete_file as b2_delete, generate_presigned_url
+from backend.storage import (
+    upload_file as b2_upload,
+    delete_file as b2_delete,
+    generate_presigned_url,
+    get_storage_servers_status,
+    StorageServerFullError,
+    mark_server_full,
+)
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
@@ -344,6 +351,12 @@ async def test_b2():
             await asyncio.to_thread(b2_delete, uploaded_key)
 
 
+@app.get("/api/storage/status")
+async def storage_status():
+    """Return availability/full status for configured Backblaze B2 servers."""
+    return {"servers": get_storage_servers_status()}
+
+
 @app.post("/api/secrets", response_model=SecretResponse)
 @limiter.limit("10/minute")
 async def create_secret(
@@ -356,6 +369,7 @@ async def create_secret(
     max_views: Optional[int] = Form(1),
     is_premium: bool = Form(False),
     webhook_url: Optional[str] = Form(None),
+    storage_server: Optional[str] = Form("b2_1"),
     file: Optional[UploadFile] = File(None),
     db: Session = Depends(get_db)
 ):
@@ -422,6 +436,11 @@ async def create_secret(
         # Keep this value for legacy DB/API compatibility.
         resource_type = "video" if content_type == "video" else "raw"
         
+        # Validate selected storage server
+        selected_server = (storage_server or "b2_1").strip()
+        if selected_server not in {"b2_1", "b2_2"}:
+            raise HTTPException(status_code=400, detail="Invalid storage server. Choose Server 1 or Server 2.")
+
         # Upload to Backblaze B2
         file_content = await file.read()
         try:
@@ -429,14 +448,18 @@ async def create_secret(
                 b2_upload,
                 file_content,
                 resource_type=resource_type,
-                original_filename=file.filename
+                original_filename=file.filename,
+                server=selected_server,
             )
+        except StorageServerFullError as e:
+            raise HTTPException(status_code=507, detail=str(e))
         except Exception as e:
             raise HTTPException(status_code=500, detail=f"File upload failed. Please try again. ({str(e)})")
         
         secret.cloud_url = upload_result["secure_url"]
         secret.cloud_public_id = upload_result["public_id"]
         secret.cloud_resource_type = upload_result.get("resource_type", resource_type)
+        secret.storage_server = upload_result.get("storage_server", selected_server)
         secret.file_name = file.filename
         secret.mime_type = get_mime_type(file.filename)
     
@@ -510,6 +533,7 @@ async def create_secret_from_storage(
         cloud_url=body.cloud_url,
         cloud_public_id=body.cloud_public_id,
         cloud_resource_type=body.cloud_resource_type,
+        storage_server=body.storage_server or "b2_1",
         webhook_url=webhook_url,
     )
 
@@ -666,8 +690,9 @@ async def get_secret(
         remaining_views=remaining_views
     )
     
-    # For files, provide a presigned B2 URL for secure access.
+    # For files, provide a presigned B2 URL for secure access from the exact server holding it.
     if secret.cloud_public_id:
+        server = secret.storage_server or "b2_1"
         try:
             if secret.content_type == "image":
                 # Proxy images through backend to serve with correct Content-Type
@@ -680,6 +705,7 @@ async def get_secret(
                     expiry_seconds=300,
                     filename=secret.file_name,
                     as_attachment=False,
+                    server=server,
                 )
             else:
                 response.view_url = generate_presigned_url(
@@ -687,12 +713,14 @@ async def get_secret(
                     expiry_seconds=300,
                     filename=secret.file_name,
                     as_attachment=False,
+                    server=server,
                 )
                 response.download_url = generate_presigned_url(
                     secret.cloud_public_id,
                     expiry_seconds=300,
                     filename=secret.file_name,
                     as_attachment=True,
+                    server=server,
                 )
         except Exception as e:
             # Fallback to the stored URL if presigning fails
@@ -762,17 +790,20 @@ async def serve_image(
     
     # Use B2 presigned URL and proxy for images
     if secret.cloud_public_id:
+        server = secret.storage_server or "b2_1"
         try:
-            presigned_url = generate_presigned_url(secret.cloud_public_id, expiry_seconds=300)
+            presigned_url = generate_presigned_url(secret.cloud_public_id, expiry_seconds=300, server=server)
             async def iterfile():
                 async with httpx.AsyncClient() as client:
                     async with client.stream("GET", presigned_url) as r:
+                        if r.status_code == 403:
+                            mark_server_full(server)
                         r.raise_for_status()
                         async for chunk in r.aiter_bytes():
                             yield chunk
             return StreamingResponse(iterfile(), media_type=secret.mime_type or "image/jpeg")
         except Exception as e:
-            raise HTTPException(status_code=500, detail=f"Failed to fetch image from B2: {str(e)}")
+            raise HTTPException(status_code=500, detail=f"Failed to fetch image from B2 ({server}): {str(e)}")
     
     # Fallback to local file
     if not secret.file_path:
@@ -822,17 +853,19 @@ async def serve_video(
     
     # Use B2 presigned URL for video — redirect directly for streaming
     if secret.cloud_public_id:
+        server = secret.storage_server or "b2_1"
         try:
             presigned_url = generate_presigned_url(
                 secret.cloud_public_id,
                 expiry_seconds=300,
                 filename=secret.file_name,
                 as_attachment=download,
+                server=server,
             )
             from fastapi.responses import RedirectResponse
             return RedirectResponse(url=presigned_url)
         except Exception as e:
-            raise HTTPException(status_code=500, detail=f"Failed to generate B2 URL: {str(e)}")
+            raise HTTPException(status_code=500, detail=f"Failed to generate B2 URL ({server}): {str(e)}")
 
     # Schedule deletion for legacy local files after the response is sent. B2 files
     # use the short expiry set by /api/secrets so redirects can complete first.
@@ -935,17 +968,19 @@ async def serve_file(
     
     # Use B2 presigned URL for file download — redirect directly
     if secret.cloud_public_id:
+        server = secret.storage_server or "b2_1"
         try:
             presigned_url = generate_presigned_url(
                 secret.cloud_public_id,
                 expiry_seconds=300,
                 filename=secret.file_name,
                 as_attachment=True,
+                server=server,
             )
             from fastapi.responses import RedirectResponse
             return RedirectResponse(url=presigned_url)
         except Exception as e:
-            raise HTTPException(status_code=500, detail=f"Failed to generate B2 URL: {str(e)}")
+            raise HTTPException(status_code=500, detail=f"Failed to generate B2 URL ({server}): {str(e)}")
 
     # Schedule deletion for legacy local files after the response is sent. B2 files
     # use the short expiry set by /api/secrets so redirects can complete first.

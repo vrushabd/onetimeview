@@ -4,7 +4,11 @@ from datetime import datetime
 from pathlib import Path
 from backend.database import SessionLocal
 from backend.models import Secret
-from backend.storage import delete_file as b2_delete, purge_orphaned_b2_files
+from backend.storage import (
+    delete_file as b2_delete,
+    purge_orphaned_b2_files,
+    get_storage_servers_status,
+)
 import logging
 
 logging.basicConfig(level=logging.INFO)
@@ -34,11 +38,12 @@ async def cleanup_expired_secrets():
                 if secret.is_expired():
                     # Delete from B2 if exists
                     if secret.cloud_public_id:
+                        server = secret.storage_server or "b2_1"
                         try:
-                            b2_delete(secret.cloud_public_id)
-                            logger.info(f"Deleted B2 file: {secret.cloud_public_id}")
+                            b2_delete(secret.cloud_public_id, server=server)
+                            logger.info(f"Deleted B2 file ({server}): {secret.cloud_public_id}")
                         except Exception as e:
-                            logger.error(f"Error deleting B2 file {secret.cloud_public_id}: {e}")
+                            logger.error(f"Error deleting B2 file {secret.cloud_public_id} ({server}): {e}")
                     
                     # Delete local file if exists (legacy)
                     if secret.file_path:
@@ -57,15 +62,22 @@ async def cleanup_expired_secrets():
             
             db.commit()
 
-            # Every 10 minutes (10 sweeps at 60s), run a full orphan sweep on B2
+            # Every 10 minutes (10 sweeps at 60s), run a full orphan sweep on each configured B2 server
             sweep_counter += 1
             if sweep_counter >= 10:
                 sweep_counter = 0
                 try:
-                    active_keys = {s.cloud_public_id for s in db.query(Secret).all() if s.cloud_public_id}
-                    purged = purge_orphaned_b2_files(active_keys)
-                    if purged > 0:
-                        logger.info(f"Periodic B2 orphan sweep purged {purged} ghost files/markers")
+                    keys_by_server = {"b2_1": set(), "b2_2": set()}
+                    for s in db.query(Secret).all():
+                        if s.cloud_public_id:
+                            srv = s.storage_server or "b2_1"
+                            keys_by_server.setdefault(srv, set()).add(s.cloud_public_id)
+                    for srv_info in get_storage_servers_status():
+                        if srv_info["configured"]:
+                            srv_id = srv_info["id"]
+                            purged = purge_orphaned_b2_files(keys_by_server.get(srv_id, set()), server=srv_id)
+                            if purged > 0:
+                                logger.info(f"Periodic B2 orphan sweep ({srv_id}) purged {purged} ghost files/markers")
                 except Exception as sweep_err:
                     logger.error(f"Error during periodic B2 orphan sweep: {sweep_err}")
 
@@ -90,11 +102,12 @@ def delete_secret_immediately(secret_id: str):
         if secret:
             # Delete from B2 if exists
             if secret.cloud_public_id:
+                server = secret.storage_server or "b2_1"
                 try:
-                    b2_delete(secret.cloud_public_id)
-                    logger.info(f"Deleted B2 file: {secret.cloud_public_id}")
+                    b2_delete(secret.cloud_public_id, server=server)
+                    logger.info(f"Deleted B2 file ({server}): {secret.cloud_public_id}")
                 except Exception as e:
-                    logger.error(f"Error deleting B2 file {secret.cloud_public_id}: {e}")
+                    logger.error(f"Error deleting B2 file {secret.cloud_public_id} ({server}): {e}")
             
             # Delete local file if exists (legacy)
             if secret.file_path:
